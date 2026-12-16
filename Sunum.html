@@ -1,0 +1,75 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kitap servisi • Yazılım test mühendisliği</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#102641;color:#f6f4e9;font:clamp(17px,2.05vw,40px)/1.46 "Segoe UI",sans-serif}
+main{margin:auto;width:min(85vw,1500px);padding:6vh 0 13vh}section{display:none}section.on{display:block}
+h1{font-size:2.28em;line-height:1.08;letter-spacing:-.035em;margin:.55em 0 .62em;max-width:21em}
+b,header{color:#76e5ca}header{font-size:.7em;letter-spacing:.12em;font-weight:650;text-transform:uppercase}
+p{max-width:48em}pre{font: .84em/1.55 Consolas,monospace;white-space:pre-wrap;border-left:.18em solid #ffbf70;padding:.4em 1em;color:#ffdaab}
+footer{position:fixed;bottom:0;width:100%;display:flex;align-items:center;justify-content:space-between;background:#102641;padding:1.6vh 7.5vw;font-size:.7em;border-top:1px solid #47617a}
+button{font:inherit;color:inherit;background:none;border:1px solid #76e5ca;border-radius:6px;padding:.3em 1em;cursor:pointer}
+@media print{body{background:white;color:#14283f;font-size:16pt}section,section.on{display:block;break-after:page}footer{display:none}b,header,pre{color:#006955}main{padding:0}@page{size:A4 landscape}}
+</style><main>
+<section><header>Yazılım test mühendisliği</header><h1>Kitap servisinde otomatik regresyon testleri</h1>
+<p>Bir kitap eklediğimizde aynı kitabı geri okuyabiliyor muyuz?</p>
+<p><b>Java 17 · Maven · JUnit 5 · REST Assured</b></p></section>
+<section><header>Test tasarımı</header><h1>Başarılı yanıt, kayıt için yeterli kanıt mı?</h1>
+<p>Servis, kitabı belleğe yazmadan da 201 döndürebilir. Test mühendisi bu riski belirler ve sonucu ikinci bir istekle kontrol eder.</p>
+<pre>POST /kitaplar      → 201   Yeni kimliği al
+GET  /kitaplar/{id} → 200   Kaydı geri oku</pre>
+<p>İki yanıtta da kimlik, kitap adı ve sayfa sayısı eşleşmelidir.</p></section>
+<section><header>Yapay zekâ destekli test mühendisliği</header><h1>Yapay zekâ hangi örnekleri önerebilir?</h1>
+<p><b>Örnek istem</b> &nbsp; “En az bir sayfası olan ve adı boş bırakılamayan bir kitap için sınır değerleri ve hatalı girdileri öner.”</p>
+<p>Yapay zekâ 0, 1 ve yalnızca boşluk içeren ad gibi örnekler üretebilir. Test mühendisi her beklenen sonucu servis kurallarıyla karşılaştırır.</p>
+<p>Örneğin model boş ad için 422 önerse bile bu servisin sözleşmesi 400 gerektirir. Test verileri kurgusaldır.</p></section>
+<section><header>Veri modeli</header><h1>Java nesnesi nasıl JSON olur?</h1>
+<pre>Kitap kitap = new Kitap();
+kitap.setAd("Kısa Öykü");
+kitap.setSayfa(1);
+
+{"ad":"Kısa Öykü","sayfa":1}</pre>
+<p><b>setAd</b> nesneye değer yazar. Jackson, <b>getAd</b> ile değeri okuyup JSON gövdesine aktarır. HTTP GET ise sunucudan kayıt ister.</p></section>
+<section><header>REST Assured</header><h1>Her yanıtta üç kontrol yapıyoruz</h1>
+<pre>cevap.then()
+     .statusCode(201)
+     .time(lessThan(1000L))
+     .body("ad", equalTo("Kısa Öykü"));</pre>
+<p>POST isteğinde 201 yeni kaydı ifade eder. Gövde kontrolü doğru kitabı doğrular. Süre tam 1000 ms olduğunda test başarısız olur.</p>
+<p>Projede durum kodu, JSON türü ve süre denetimleri ortak <b>kontrol</b> metodunda yer alır.</p></section>
+<section><header>Test kapsamı</header><h1>Altı senaryoda yedi HTTP çağrısı</h1>
+<pre>TC01   Mevcut kitabı oku             GET    200
+TC02   Bir sayfalık kitabı kaydet    POST   201
+       Aynı kimliği geri oku         GET    200
+TC03   Olmayan kimliği ara           GET    404
+TC04   Adı boşluklardan oluştur      POST   400
+TC05   Sıfır sayfa gönder            POST   400
+TC06   Eksik JSON gönder             POST   400</pre>
+<p><b>0 ve 1</b> alt sınırın iki tarafıdır. Hata senaryolarında beklenen mesaj da karşılaştırılır.</p></section>
+<section><header>Bakım testi ve etki analizi</header><h1>Bir karşılaştırma değişirse hangi testler etkilenir?</h1>
+<p>Sayfa kontrolü yanlışlıkla <b>sayfa &lt; 1</b> yerine <b>sayfa &lt; 0</b> olursa servis sıfır sayfalık kitabı kabul eder.</p>
+<p><b>TC05</b> hatayı gösterir. Düzeltmeden sonra aynı testi yeniden çalıştırarak hatanın giderildiğini doğrularız.</p>
+<p><b>TC02</b> geçerli sınırı ve kayıt akışını kontrol eder. Ardından tüm paketi çalıştırarak diğer davranışlarda bozulma ararız.</p></section>
+<section><header>Canlı demo</header><h1>Yeni kaydı terminalden izleyelim</h1>
+<pre>mvn "-Dtest=KitapApiTest#ekleVeGeriOku" test
+
+mvn clean test</pre>
+<p>İlk komutta POST ve GET kimliklerini karşılaştırın. İkinci komutta hata yanıtlarını, her çağrının süresini ve JUnit özetini inceleyin.</p>
+<p>Raporlar <b>target/surefire-reports</b> klasörüne yazılır.</p></section>
+<section><header>Yerel çalıştırma sonuçları</header><h1>6 test geçti. En uzun yanıt 373 ms sürdü.</h1><pre>TC01 GET | HTTP 200 | 0 ms
+TC02 POST | HTTP 201 | 57 ms
+TC02 GET | HTTP 200 | 14 ms
+TC03 GET | HTTP 404 | 373 ms
+TC04 POST | HTTP 400 | 0 ms
+TC05 POST | HTTP 400 | 8 ms
+TC06 POST | HTTP 400 | 6 ms</pre><p>Yedi çağrı da 1000 ms sınırının altında kaldı. Sonuçlar tek bir yerel çalıştırmaya aittir.</p></section>
+<section><header>Kaynaklar</header><h1>Ders materyalleri ve proje kodu</h1>
+<p>ISTQB Temel Seviye, bölüm 2 ve ISTQB Yazılım Testi Terimler Sözlüğü, 29.06.2020. Doğrulama ve regresyon testi terimleri.</p>
+<p>SDLC Boyunca Test, Bakım Testleri ve Etki Analizi, 6. hafta, slayt 38, 45 ve 59. Değişiklik sonrası test seçimi.</p>
+<p>Sektörde Yazılım Test Mühendisliği, Kapadokya, s. 27, 47, 75 ve 77. Regresyon, test senaryosu ve sınır değer analizi.</p>
+<p><b>rest-assured.io · github.com/rest-assured/rest-assured</b></p></section>
+</main><footer><button onclick="go(-1)">← Geri</button><span id="n"></span><button onclick="go(1)">İleri →</button></footer>
+<script>
+const slides=[...document.querySelectorAll('section')];let i=0;
+function go(d){i=Math.max(0,Math.min(slides.length-1,i+d));slides.forEach((s,k)=>s.classList.toggle('on',i===k));document.querySelector('#n').textContent=(i+1)+' / '+slides.length;window.scrollTo(0,0)}
+document.onkeydown=e=>{if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)};go(0)
+</script></html>
