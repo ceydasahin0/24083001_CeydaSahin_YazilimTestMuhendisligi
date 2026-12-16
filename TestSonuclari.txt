@@ -1,0 +1,15 @@
+Kitap servisi | Yerel regresyon testi
+Java 17 / Maven 3.9.9 / JUnit 5 / REST Assured 5.5.1
+Komut: mvn clean test
+
+TC01 GET | HTTP 200 | 0 ms | {"id":1,"sayfa":400,"ad":"Çalıkuşu"}
+TC02 POST | HTTP 201 | 57 ms | {"id":2,"sayfa":1,"ad":"Kısa Öykü"}
+TC02 GET | HTTP 200 | 14 ms | {"id":2,"sayfa":1,"ad":"Kısa Öykü"}
+TC03 GET | HTTP 404 | 373 ms | {"hata":"Kayıt bulunamadı"}
+TC04 POST | HTTP 400 | 0 ms | {"hata":"Kitap adı zorunlu"}
+TC05 POST | HTTP 400 | 8 ms | {"hata":"En az 1 sayfa gerekli"}
+TC06 POST | HTTP 400 | 6 ms | {"hata":"Geçersiz JSON"}
+
+6 test geçti, 0 başarısız, 0 hata, 0 atlanan.
+JUnit sınıf süresi: 2.24 sn.
+Her HTTP yanıtı için ayrı eşik: < 1000 ms.
