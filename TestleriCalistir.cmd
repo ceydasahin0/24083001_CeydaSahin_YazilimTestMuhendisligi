@@ -1,7 +1,8 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-call mvn clean test
+call "%~dp0mvn.cmd" clean test
 set "KOD=%ERRORLEVEL%"
 pause
 exit /b %KOD%
+
