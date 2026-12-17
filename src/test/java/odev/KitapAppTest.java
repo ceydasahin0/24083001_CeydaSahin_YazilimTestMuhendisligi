@@ -1,3 +1,4 @@
+//	Yazdığımız servisin doğru çalışıp çalışmadığını test eder.
 package odev;
 
 import io.restassured.http.ContentType;
@@ -9,14 +10,13 @@ import org.junit.jupiter.api.*;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.*;
 
-class KitapApiTest {
-    // Eşik her HTTP çağrısı için geçerlidir. 1000 ms tam olarak 1 saniyedir.
+class KitapAppTest {
+    // Daha hızlı ve daha güvenilir test için yanıt süresi sınırı (1saniye) koyuyoruz.
     private static final long SINIR_MS = 1000L;
     private KitapServisi servis;
 
     @BeforeEach
     void baslat() throws Exception {
-        // Her senaryo temiz veriyle başlar, testlerin sırası sonucu değiştirmez.
         servis = new KitapServisi();
     }
 
@@ -31,8 +31,6 @@ class KitapApiTest {
     }
 
     private ValidatableResponse kontrol(Response cevap, int kod, String adim) {
-        // REST Assured süreyi milisaniye cinsinden ölçer. Başarısız olursa
-        // durum kodunu ve gövdeyi görmek için yanıtın tamamını yazdırırız.
         System.out.printf("%s | HTTP %d | %d ms | %s%n",
                 adim, cevap.statusCode(), cevap.time(), cevap.asString());
         return cevap.then().log().ifValidationFails()
@@ -43,9 +41,7 @@ class KitapApiTest {
 
     private Response ekle(String ad, int sayfa) {
         Kitap kitap = new Kitap();
-        // Setter ile giriş verisini belirliyoruz. Jackson getter metotlarını
-        // okuyarak örneğin {"ad":"Kısa Öykü","sayfa":1} gövdesini üretir.
-        kitap.setAd(ad);
+        kitap.setAd(ad);      // Set ile giriş verisini belirliyoruz.
         kitap.setSayfa(sayfa);
         return istek().contentType(ContentType.JSON).body(kitap)
                 .when().post("/kitaplar");
@@ -61,7 +57,7 @@ class KitapApiTest {
 
     @Test
     void ekleVeGeriOku() {
-        // POST ve GET aynı senaryoda. Önce geçerli en küçük sayfa sayısını deneriz.
+        // post ve get aynı senaryoda. Önce geçerli en küçük sayfa sayısını deneriz.
         Response cevap = ekle("Kısa Öykü", 1);
         int id = kontrol(cevap, 201, "TC02 POST")
                 .body("id", greaterThan(1), "ad", equalTo("Kısa Öykü"), "sayfa", equalTo(1))
@@ -97,7 +93,6 @@ class KitapApiTest {
 
     @Test
     void bozukJsonReddedilir() {
-        // Nesne dönüştürücü geçerli JSON üreteceği için eksik gövdeyi elle yazıyoruz.
         Response cevap = istek().contentType(ContentType.JSON).body("{")
                 .when().post("/kitaplar");
         kontrol(cevap, 400, "TC06 POST").body("hata", equalTo("Geçersiz JSON"));

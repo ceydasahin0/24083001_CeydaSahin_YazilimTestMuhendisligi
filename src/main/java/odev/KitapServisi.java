@@ -1,3 +1,4 @@
+// Kitap ekleme, saklama ve getirme işlemlerini gerçekleştirir.
 package odev;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -9,7 +10,7 @@ import java.net.InetSocketAddress;
 import java.util.HashMap;
 import java.util.Map;
 
-/** Küçük bir yerel HTTP servisi. Sunucu kapanınca geçici kayıtlar silinir. */
+/** Küçük bir HTTP servisi. Sunucu kapanınca geçici kayıtlar silinir. */
 public final class KitapServisi implements AutoCloseable {
     private final ObjectMapper json = new ObjectMapper();
     private final HttpServer sunucu;
@@ -18,14 +19,11 @@ public final class KitapServisi implements AutoCloseable {
     private int sonrakiId = 2;
 
     public KitapServisi() throws IOException {
-        // Sabit örnek veri sayesinde GET testi POST testine bağlı kalmaz.
         Kitap ornek = new Kitap();
         ornek.setAd("Çalıkuşu");
         ornek.setSayfa(400);
         kitaplar.put(1, ornek);
 
-        // 127.0.0.1 yalnızca bu bilgisayardan erişime izin verir.
-        // Port 0, işletim sisteminden boş bir port seçmesini ister.
         sunucu = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         sunucu.createContext("/", this::isle);
         sunucu.start();
@@ -65,7 +63,7 @@ public final class KitapServisi implements AutoCloseable {
             yanit(istek, 400, Map.of("hata", "Geçersiz JSON"));
             return;
         }
-        // Kontrolleri kayıttan önce yapmak, hatalı verinin saklanmasını önler.
+        // Kontrolleri kayıttan önce yapmak gerekir. Yapmazsak geçersiz kayıtlar saklanır.
         if (kitap == null || kitap.getAd() == null || kitap.getAd().isBlank()) {
             yanit(istek, 400, Map.of("hata", "Kitap adı zorunlu"));
             return;
@@ -74,7 +72,7 @@ public final class KitapServisi implements AutoCloseable {
             yanit(istek, 400, Map.of("hata", "En az 1 sayfa gerekli"));
             return;
         }
-        // Kimliği sunucu üretir. İstemci daha sonra bu kimlikle GET yapar.
+        // Kimliği sunucu üretir. İstemci daha sonra bu kimlikle get yapar.
         int id = sonrakiId++;
         kitaplar.put(id, kitap);
         yanit(istek, 201, kayit(id, kitap));

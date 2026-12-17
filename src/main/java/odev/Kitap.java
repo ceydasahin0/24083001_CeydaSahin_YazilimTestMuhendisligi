@@ -1,14 +1,12 @@
+//kitap sınıfı (özellikleri tanımlar)
 package odev;
-
-/** Jackson bu sınıfı Java nesnesi ile JSON arasında dönüşüm için kullanır. */
 public class Kitap {
     private String ad;
     private int sayfa;
 
-    // Jackson boş nesneyi oluşturur, sonra JSON alanlarını setter ile doldurur.
     public Kitap() {}
 
-    // Aynı alana ait get ve set yan yana. Getter değeri okur, setter değiştirir.
+
     public String getAd() { return ad; }
     public void setAd(String ad) { this.ad = ad; }
 
