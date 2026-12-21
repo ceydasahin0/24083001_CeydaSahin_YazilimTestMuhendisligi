@@ -56,7 +56,10 @@ Ayrıntılı raporlar target/surefire-reports altında oluşur. GitHub Actions i
 
 ## Proje bağlantısı
 
-[GitHub deposu](https://github.com/ceydasahin0/YazilimTest-) · [Sunum dosyası](Sunum.html) · [Yerel test sonuçları](TestSonuclari.txt)
+[GitHub deposu](https://github.com/ceydasahin0/24083001_CeydaSahin_YazilimTestMuhendisligi) · [Sunum dosyası](Sunum.html) · [Yerel test sonuçları](TestSonuclari.txt)
 
 Sunum dosyasını indirip tarayıcıda açın. Windows üzerinde JDK ve Maven kuruluysa TestleriCalistir.cmd dosyasına çift tıklayabilirsiniz.
+
+[Yazılım test mühendisliği ve kitap servisi sunumu (PDF, 16 slayt)](Testten-Uygulamaya.pdf)
+
 
